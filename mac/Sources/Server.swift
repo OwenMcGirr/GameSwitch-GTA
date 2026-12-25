@@ -114,7 +114,7 @@ final class Server {
             while let end = buffer.firstIndex(of: 10) {
                 let line = String(decoding: buffer[..<end], as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
                 buffer.removeSubrange(...end)
-                if ["Mac connected","GTA waiting","Walk","Drive","Scan Walk","Scan Drive","Reverse","Fight","Football","Menu","Disconnected"].contains(line) {
+                if ["Mac connected","GTA waiting","Walk","Drive","Scan Walk","Scan Drive","Reverse","Fight","Disconnected"].contains(line) {
                     lastReply = t
                     show(line)
                 }

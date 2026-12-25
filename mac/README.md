@@ -50,9 +50,15 @@ export GS_ADB="$(command -v adb)"
 
 Use the exact text following `model:` from the authorized USB device, excluding the prefix. Do not use the serial number. Connect the phone with a data cable and approve USB debugging for your own Mac if prompted. The app selects a single matching USB transport, sets up `localabstract:gameswitch.f1.v1` to Mac loopback TCP 43768, installs the bundled APK if absent and opens it. Keep GameSwitch F1 in front. You can omit both phone variables for local Mac F1 only. Launch the executable from the configured shell so the variables are inherited. Avoid running another copy on the same ports.
 
+## Trust and privacy
+
+Use devices you trust. The local USB bridge has no app authentication. Other processes on the Mac can connect to loopback port 43768, and other apps on the phone can reach the forwarded Android socket. Either could imitate switch presses. USB debugging authorization can persist after unplugging. When finished, stop the camera, quit GameSwitch, disconnect the cable and disable USB debugging or revoke debugging authorizations if appropriate.
+
 ## How to play
 
 The phone sends a released or pressed byte on edges and every 55 ms. Disconnect or 220 ms silence pauses output with GS1 idle. Release the switch and reconnect, or tap local F1 to resume without the phone. Face forward to rearm steering. The Android app requests no permissions.
+
+The app opens the system default video camera. Check the preview before calibration, especially with several cameras attached. For a Mac keyboard, use Fn+F1 or enable "Use F1, F2, etc. keys as standard function keys" in Keyboard settings. The phone switch sends F1 directly.
 
 Keep the GameSwitch window active. Tap F1 to start the camera. Allow camera access if prompted.
 

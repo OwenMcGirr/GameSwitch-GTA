@@ -37,6 +37,8 @@ The highlight advances every 400 ms for three passes. Entering or leaving a vehi
 
 Run holds W and Shift. Fight holds aim with whatever is equipped. Tap to attack once, hold for 450 ms to turn left, turn your head to aim right, or go to 110% to return to the menu.
 
+**The handbrake stays on.** In Drive, Cancel and scan timeout keep Space held until you start moving, select a vehicle or mode change, or input stops. Check the mode before leaving a car. If Drive is still selected on foot, GTA will interpret Space as an on-foot action.
+
 ## What we learned
 
 * Asking someone to keep perfectly still made calibration harder. Sampling a relaxed position and a comfortable turn worked better.
@@ -46,7 +48,7 @@ Run holds W and Shift. Fight holds aim with whatever is equipped. Tap to attack 
 
 ## Follow one input
 
-The Galaxy S26 sends switch presses over USB to the Mac Studio. The Mac reads the Studio Display camera, runs the scanner and sends short messages over a private Tailscale connection. Windows translates them into keyboard and mouse input.
+The Galaxy S26 sends switch presses over USB to the Mac Studio. The Mac uses the system default camera (the Studio Display camera in my setup), runs the scanner and sends short messages over a private Tailscale connection. Windows translates them into keyboard and mouse input.
 
 For example, the Mac sends `GS1 0 S` when I select Run. [The receiver](windows/receiver.js) checks the message. [Travel](windows/travel.js) checks that the Walk menu is open and returns a key mask of 17. [The Windows helper](windows/GtaInput.cs) reads that as W (1) plus Left Shift (16). The next stop clears both keys.
 
@@ -56,7 +58,7 @@ Start with the [Mac and Android guide](mac/README.md) for the camera app, the [F
 
 ## Windows setup
 
-Use Windows x64 with Node.js 24 and the .NET Framework 4 C# compiler. In PowerShell, replace the two example addresses with your own Tailscale IPv4 addresses. Use the same pair on the Mac. Keep the connection on a trusted private network.
+Run GTA and the receiver as a normal user. An elevated GTA window can block simulated input. Use Windows x64 with Node.js 24 and the .NET Framework 4 C# compiler. In PowerShell, replace the two example addresses with your own Tailscale IPv4 addresses. Use the same pair on the Mac. Keep the connection on a trusted private network.
 
 ```powershell
 node windows/build.js
@@ -66,6 +68,18 @@ $env:GS_PC_IP = "100.64.0.11"
 node windows/mac.js
 ```
 
+The dry run prints paired lines such as `test 17 True` and `test 17 False` and exits with code 0. It sends no real inputs. After building, run `node --test windows/*.test.js` for the controller, receiver and native checks.
+
 The receiver connects to TCP port 43766 on the Mac. It starts in Walk. Add `--drive` to start in Drive. Only run one receiver at a time.
 
-**Story Mode only.** The helper checks whether GTA V Enhanced is in the foreground. It cannot detect Online or a pause menu. Stop the receiver before changing sessions. Escape stops the active helper. No game files, saves or game assets are included.
+**Story Mode only.** The helper checks whether GTA V Enhanced is in the foreground. It cannot detect Online or a pause menu. Stop the receiver before changing sessions. No game files, saves or game assets are included.
+
+## Stopping and recovery
+
+* Press Escape while the helper is active to release controls. This also opens the GTA pause menu during play. A helper error or heartbeat timeout also stops input. After a stop, the Mac shows Disconnected. To resume, close the receiver with Ctrl+C, return to gameplay and run `node windows/mac.js` again. Neither a neutral frame nor a network reconnect can clear the stop.
+* If the receiver reports port 43767 in use, close the other receiver first. For a Mac connection error, check both private addresses and TCP 43766. The receiver retries automatically. A missing helper requires rebuilding from the repository root.
+* If the helper crashes, the receiver attempts to release the keys and mouse buttons it saw go down. If both processes die or Windows blocks recovery, tap and release the affected controls manually. The possible inputs are W, A, S, D, left Shift, Space, F and the two mouse buttons.
+
+## License
+
+[MIT](LICENSE) Copyright (c) 2026 Owen McGirr. Keep the copyright and permission notice with copies or substantial portions of the software.
