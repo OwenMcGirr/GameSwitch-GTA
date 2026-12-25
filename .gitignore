@@ -1,0 +1,17 @@
+.DS_Store
+*.exe
+*.apk
+*.log
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+.env*
+local.properties
+.gradle/
+.kotlin/
+.idea/
+build/
+DerivedData/
+node_modules/
+__pycache__/

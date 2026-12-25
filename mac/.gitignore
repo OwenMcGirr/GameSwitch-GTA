@@ -1,0 +1,8 @@
+build/
+.DS_Store
+*.keystore
+*.jks
+*.apk
+*.log
+.env
+__pycache__/
