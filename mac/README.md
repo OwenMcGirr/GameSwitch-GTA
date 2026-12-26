@@ -71,12 +71,13 @@ The Mac saves only the numeric center, signed turn range and typical variation i
 - Tap and release F1 to start. Hold while moving to steer left. Turn your face right to steer right.
 - One 110% turn for 100 ms sends C to stop or brake and open actions. The PC confirms which panel to show. Relax back to rearm. The sensitivity slider affects ordinary steering only.
 - Release any held switch. Tap F1 once on the green highlight to select. Enter or exit a vehicle through the panel. Each action gets 400 ms and three passes without selection cancel the panel.
-- In Walk, the panel scans Walk forward, Run, Fight, Enter vehicle, Drive mode and Cancel. Run sends one S command. The PC continues to report Walk while running.
-- Fight sends one B command. Release the selection switch, then tap F1 to attack, hold for left or turn your face right for right. A 110% turn stops and opens Walk actions. Walk scans last 7.2 seconds and Drive scans last 6 seconds.
+- In Walk, the panel scans Walk forward, Run, Fight, Weapons, Enter vehicle, Drive mode and Cancel. Run sends one S command. The PC continues to report Walk while running.
+- Fight sends one B command. Release the selection switch, then tap F1 to attack, hold for left or turn your face right for right. A 110% turn stops and opens Walk actions. Walk scans last 8.4 seconds and Drive scans last 6 seconds.
+- Tap Weapons, release F1, then make a fresh tap to equip a category. The [weapon menu](../README.md#choosing-a-weapon) lasts 12 seconds. Selection returns to Walk without firing.
 - If tracking drops after the stop gesture, the menu continues on neutral heartbeats. Only Cancel works while the lock icons are visible. Relax back into view until the locks disappear, then make a fresh F1 press. Blocked presses are discarded. Focus loss, camera shutdown and USB or PC disconnection still end the menu.
 - When stopped, hold F1 for two seconds to switch Walk / Drive. Windows handles timing and reports the mode shown on the Mac.
 - Switching windows pauses output. Stop camera ends capture.
 
 ## Protocol
 
-The Mac sends ASCII lines `GS1 <bits> <event>\n` about every 60 ms and on edges. Idle is 4. Active neutral is 0, F1 adds 1 and right steering adds 2. The event is normally a dash. C requests stop and scan. The receiver replies with one status line per frame, including Walk, Drive, Reverse, Fight, Scan Walk or Scan Drive. During scanning the Mac sends neutral heartbeats. Walk action codes are F, S, B, V, M, X. Drive codes are R, F, V, M, X. X cancels. See the integration tests for a simulated receiver.
+The Mac sends ASCII lines `GS1 <bits> <event>\n` about every 60 ms and on edges. Idle is 4. Active neutral is 0, F1 adds 1 and right steering adds 2. The event is normally a dash. C requests stop and scan. The receiver replies with one status line per frame, including Walk, Drive, Reverse, Fight, Scan Walk, Scan Weapons or Scan Drive. During scanning the Mac sends neutral heartbeats. Walk action codes are F, S, B, W, V, M, X. W requests Scan Weapons. The submenu sends 6, 8, 7, 3, 9, 4, 5, 2, 1 or X. Drive codes are R, F, V, M, X. X cancels. See the integration tests for a simulated receiver.

@@ -7,11 +7,12 @@ struct ActionPanel: View {
     private let green = Color(red: 0.25, green: 1, blue: 0.52)
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60)) { _ in
+        let compact = scan.actions.count > 7
+        return TimelineView(.animation(minimumInterval: 1.0 / 60)) { _ in
             if let p = scan.position(now()) {
-                VStack(spacing: 12) {
+                VStack(spacing: compact ? 5 : 12) {
                     HStack {
-                        Text(scan.mode + " actions").font(.system(size: 36, weight: .bold))
+                        Text(compact ? scan.mode : scan.mode + " actions").font(.system(size: 36, weight: .bold))
                         Spacer()
                         Text("Pass \(p.pass) of 3").monospacedDigit()
                     }
@@ -26,13 +27,13 @@ struct ActionPanel: View {
                                 Image(systemName: "lock.fill").foregroundStyle(.yellow)
                             }
                         }
-                        .font(.system(size: 36, weight: .bold))
+                        .font(.system(size: compact ? 26 : 36, weight: .bold))
                         .padding(.horizontal, 28)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .background(selected ? Color(red: 0.02, green: 0.27, blue: 0.14) : Color(white: 0.11))
                         .overlay {
                             RoundedRectangle(cornerRadius: 12)
-                                .strokeBorder(selected ? green : Color(white: 0.35), lineWidth: selected ? 8 : 2)
+                                .strokeBorder(selected ? green : Color(white: 0.35), lineWidth: selected ? (compact ? 5 : 8) : 2)
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -51,7 +52,7 @@ struct ActionPanel: View {
                 }
                 .font(.system(size: 24))
                 .foregroundStyle(.white)
-                .padding(26)
+                .padding(compact ? 14 : 26)
                 .background(.black)
             }
         }

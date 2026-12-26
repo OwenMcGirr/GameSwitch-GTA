@@ -32,12 +32,32 @@ The demo feeds a short drive into the real [controller](windows/travel.js) and p
 
 The highlight advances every 400 ms for three passes. Entering or leaving a vehicle and changing mode are separate choices.
 
-* **Walk** — Walk forward, Run, Fight, Enter vehicle, Drive mode, Cancel
+* **Walk** — Walk forward, Run, Fight, Weapons, Enter vehicle, Drive mode, Cancel
 * **Drive** — Reverse, Forward, Exit vehicle, Walk mode, Cancel
 
 Run holds W and Shift. Fight holds aim with whatever is equipped. Tap to attack once, hold for 450 ms to turn left, turn your head to aim right, or go to 110% to return to the menu.
 
 **The handbrake stays on.** In Drive, Cancel and scan timeout keep Space held until you start moving, select a vehicle or mode change, or input stops. Check the mode before leaving a car. If Drive is still selected on foot, GTA will interpret Space as an on-foot action.
+
+## Choosing a weapon
+
+In Walk, turn to 110%, relax, then tap F1 on **Weapons**. Release the switch. Tap again when the category you want turns green. The scanner makes three passes at 400 ms per row. Cancel or wait 12 seconds to leave without changing your weapon.
+
+| Category in scan order | GTA number key |
+| --- | --- |
+| Pistol | 6 |
+| Assault rifle | 8 |
+| SMG | 7 |
+| Shotgun | 3 |
+| Sniper rifle | 9 |
+| Heavy | 4 |
+| Special | 5 |
+| Melee | 2 |
+| Unarmed | 1 |
+
+The menu uses the [default PC weapon shortcuts](https://www.gta.cz/eng/gta5/article/gta-v-keyboard-controls/). GTA decides which owned weapon in the category to equip. The scanner cannot read inventory or confirm a change. Check the game if a category is empty or your keys are remapped.
+
+You stay stopped in Walk. To use the equipped weapon, open the menu again and select Fight. Only a separate short tap attacks. Drive has no weapon menu.
 
 ## What we learned
 
@@ -78,7 +98,7 @@ The receiver connects to TCP port 43766 on the Mac. It starts in Walk. Add `--dr
 
 * Press Escape while the helper is active to release controls. This also opens the GTA pause menu during play. A helper error or heartbeat timeout also stops input. After a stop, the Mac shows Disconnected. To resume, close the receiver with Ctrl+C, return to gameplay and run `node windows/mac.js` again. Neither a neutral frame nor a network reconnect can clear the stop.
 * If the receiver reports port 43767 in use, close the other receiver first. For a Mac connection error, check both private addresses and TCP 43766. The receiver retries automatically. A missing helper requires rebuilding from the repository root.
-* If the helper crashes, the receiver attempts to release the keys and mouse buttons it saw go down. If both processes die or Windows blocks recovery, tap and release the affected controls manually. The possible inputs are W, A, S, D, left Shift, Space, F and the two mouse buttons.
+* If the helper crashes, the receiver attempts to release the keys and mouse buttons it saw go down. If both processes die or Windows blocks recovery, tap and release the affected controls manually. The possible inputs are W, A, S, D, left Shift, Space, F, the number keys 1 through 9 and the two mouse buttons.
 
 ## License
 

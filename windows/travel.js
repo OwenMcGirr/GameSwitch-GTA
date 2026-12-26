@@ -9,13 +9,14 @@ class Travel {
     this.ready=this.moving=this.brake=this.right=false
     this.fighting=this.running=this.reverse=false
     this.scanUntil=null
+    this.weapons=false
     this.down=null
     this.changed=false
     this.event='Stopped'
   }
   turn(){return !this.moving?0:this.down!==null?-1:this.right?1:0}
   get status(){
-    if(this.scanUntil!==null)return 'Scan '+this.mode
+    if(this.scanUntil!==null)return this.weapons?'Scan Weapons':'Scan '+this.mode
     if(this.fighting)return 'Fight'
     return this.reverse?'Reverse':this.mode
   }
@@ -24,11 +25,27 @@ class Travel {
     const idle=[this.brake?32:0,0,0]
     if(t>=this.scanUntil || event==='X'){
       this.scanUntil=null
+      this.weapons=false
       this.event=this.brake?'Brake':'Stopped'
       this.ready=bits===0
       return idle
     }
-    if(bits!==0 || !['F','S','B','R','V','M'].includes(event))return idle
+    if(bits!==0)return idle
+    if(this.weapons){
+      if(!/^[1-9]$/.test(event))return idle
+      this.reset()
+      this.ready=true
+      this.event='Weapon slot '+event
+      // Only a number-row tap. Fight still requires its own selection.
+      return [0,0,20+Number(event)]
+    }
+    if(event==='W' && this.mode==='Walk'){
+      this.weapons=true
+      this.event='Choose weapon'
+      this.scanUntil=t+10*400*3+1000
+      return idle
+    }
+    if(!['F','S','B','R','V','M'].includes(event))return idle
     if(event==='R' && this.mode!=='Drive')return idle
     if((event==='S'||event==='B') && this.mode!=='Walk')return idle
     this.reset()
@@ -82,7 +99,7 @@ class Travel {
       this.brake=this.mode==='Drive'
       this.event='Choose action'
       // Three passes at 400 ms per row plus one second for transport.
-      const rows=this.mode==='Walk'?6:5
+      const rows=this.mode==='Walk'?7:5
       this.scanUntil=t+rows*400*3+1000
       return [this.brake?32:0,0,0]
     }

@@ -153,10 +153,46 @@ try:
     assert edges[-2][0]==b"GS1 0 C\n"
     turn.unlink()
     print("Fight sent once, selection consumed, fresh attack and stop passed")
+    # W waits for the PC, ignores stale parent replies and consumes F1.
+    def open_weapons():
+        global reply
+        start=len(edges)
+        reply=b"Scan Walk\n"
+        ack=time.monotonic()
+        while time.monotonic()-ack < 1.4: pulse(b"0",1)
+        pulse(b"1",6)
+        assert [line for line,t in edges[start:]]==[b"GS1 0 W\n",b"GS1 0 -\n"]
+        reply=b"Scan Weapons\n"
+        ack=time.monotonic()
+        pulse(b"1",4)
+        pulse(b"0",2)
+        assert len(edges)==start+2
+        return ack
+    ack=open_weapons()
+    start=len(edges)
+    while time.monotonic()-ack < 0.6: pulse(b"0",1)
+    pulse(b"1",3)
+    reply=b"Walk\n"
+    pulse(b"1",5)
+    pulse(b"0",5)
+    assert [line for line,t in edges[start:]]==[b"GS1 0 8\n",b"GS1 0 -\n"]
+    ack=open_weapons()
+    marker.touch()
+    start=len(edges)
+    pulse(b"0",6)
+    pulse(b"1",2)
+    while time.monotonic()-ack < 12.25: pulse(b"0",1)
+    assert [line for line,t in edges[start:]]==[b"GS1 0 X\n",b"GS1 0 -\n"]
+    assert 11.99 <= edges[start][1]-ack < 12.2
+    reply=b"Walk\n"
+    pulse(b"0",3)
+    marker.unlink()
+    pulse(b"0",8)
+    print("Weapons handshake, release, digit, tracking lock and 12s timeout passed")
     # Simulate one missing landmark at the transition out of a healthy cancel.
     reply=b"Scan Walk\n"
     ack=time.monotonic()
-    while time.monotonic()-ack < 2.2: pulse(b"0",1)
+    while time.monotonic()-ack < 2.6: pulse(b"0",1)
     pulse(b"1",1)
     assert edges[-1][0]==b"GS1 0 X\n" or edges[-2][0]==b"GS1 0 X\n"
     start=len(frames)
@@ -183,8 +219,8 @@ try:
     partial.touch()
     pulse(b"0",26)
     partial.unlink()
-    while time.monotonic()-ack < 7.45: pulse(b"0",1)
-    assert 7.19<=edges[start][1]-ack<7.4 and edges[start][1]-trigger<8.2
+    while time.monotonic()-ack < 8.65: pulse(b"0",1)
+    assert 8.39<=edges[start][1]-ack<8.6 and edges[start][1]-trigger<9.4
     assert [line for line,t in edges[start:]]==[b"GS1 0 X\n",b"GS1 0 -\n"],edges
     # Retry immediately after three passes, with neutral observed during the panel.
     reply=b"Walk\n"
@@ -250,7 +286,7 @@ try:
     while time.monotonic()-ack < 1.0: pulse(b"0",1)
     pulse(b"1",2)
     marker.unlink()
-    while time.monotonic()-ack < 1.7: pulse(b"1",1)
+    while time.monotonic()-ack < 2.1: pulse(b"1",1)
     pulse(b"0",2)
     assert len(edges)==start,edges
     pulse(b"1",1);pulse(b"0",2)
@@ -262,7 +298,7 @@ try:
     reply=b"Scan Walk\n"
     pulse(b"0",4)
     silent.touch()
-    while time.monotonic()-ack < 2.2: pulse(b"0",1)
+    while time.monotonic()-ack < 2.6: pulse(b"0",1)
     pulse(b"1",2);pulse(b"0",2)
     assert edges[-2][0]==b"GS1 0 X\n",edges
     reply=b"Walk\n"

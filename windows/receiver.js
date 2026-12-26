@@ -29,7 +29,7 @@ function createReceiver(wire, {launch=spawn, recover=release, log=console.error}
     child.on('error', err => disable('Cannot launch GtaInput.exe (' + err.code + '). Run node windows/build.js.'))
     child.stdin.on('error', err => { if (!stopping) disable('Helper input failed (' + err.code + ').') })
     createInterface({input:child.stdout}).on('line', line => {
-      const key = /^key (17|31|30|32|42|57|256|33|257) ([01])$/.exec(line)
+      const key = /^key (17|31|30|32|42|57|256|33|257|[2-9]|10) ([01])$/.exec(line)
       if (key) {
         if (key[2] === '1') held.add(key[1])
         else held.delete(key[1])
@@ -86,7 +86,7 @@ function createReceiver(wire, {launch=spawn, recover=release, log=console.error}
       while ((pos = buf.indexOf('\n')) >= 0) {
         const line = buf.slice(0,pos)
         buf = buf.slice(pos+1)
-        if (!/^GS1 (?:[0-3] [-C]|4 -|0 [BRSFVMX])$/.test(line))
+        if (!/^GS1 (?:[0-3] [-C]|4 -|0 [BRSFVMXW1-9])$/.test(line))
           return socket.destroy(new Error('Invalid Mac message'))
         last = performance.now()
         socket.write(frame(Number(line[4]),line[6],last)+'\n')

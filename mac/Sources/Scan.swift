@@ -23,11 +23,19 @@ struct Scan {
         case "Scan Walk":
             mode = "Walk"
             actions = [Action("Walk forward","F"), Action("Run","S"), Action("Fight","B"),
-                       Action("Enter vehicle","V"),
+                       Action("Weapons","W"), Action("Enter vehicle","V"),
                        Action("Drive mode","M"), Action("Cancel","X")]
+        case "Scan Weapons":
+            mode = "Weapons"
+            actions = [Action("Pistol","6"), Action("Assault rifle","8"), Action("SMG","7"),
+                       Action("Shotgun","3"), Action("Sniper rifle","9"), Action("Heavy","4"),
+                       Action("Special","5"), Action("Melee","2"), Action("Unarmed","1"),
+                       Action("Cancel","X")]
         default: return nil
         }
     }
+
+    var receiverWindow: Double { Double(actions.count) * 1.2 + 1 }
 
     // Use one monotonic clock for rendering, input and timeout. No timer drift.
     func position(_ time: Double) -> (index: Int, pass: Int, progress: Double)? {

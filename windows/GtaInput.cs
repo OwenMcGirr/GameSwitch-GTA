@@ -40,8 +40,8 @@ class GtaInput {
  static int epoch,mask,pan,pulse;
  static long heartbeat,until,lastPan;
  static readonly int[] keys={17,31,30,32,42,57,256}; // W S A D Shift Space RMB
- // Only vehicle entry (F) and attack (left mouse) are momentary.
- static int TapKey(int tap){return tap==1?33:tap==12?257:0;}
+ // Vehicle entry, attack and weapon slots are momentary. Slots 1-9 use scan codes 2-10.
+ static int TapKey(int tap){return tap==1?33:tap==12?257:tap>=21&&tap<=29?tap-19:0;}
  static void Report(int key,bool down){
    if(!report||key==0)return;
    try{Console.WriteLine("key {0} {1}",key,down?1:0);}
@@ -119,7 +119,7 @@ class GtaInput {
      dry=args[0]=="--test-release";
      for(int n=1;n<args.Length;n++){
        int key;
-       if(!int.TryParse(args[n],out key)||(Array.IndexOf(keys,key)<0&&key!=33&&key!=257))Environment.Exit(2);
+       if(!int.TryParse(args[n],out key)||(Array.IndexOf(keys,key)<0&&key!=33&&key!=257&&(key<2||key>10)))Environment.Exit(2);
        Emit(key,false,0);
      }
      if(failed)Environment.Exit(1);
@@ -131,6 +131,7 @@ class GtaInput {
      if(heartbeat!=-1||mask!=0)Environment.Exit(1);
      Command("0 1 0 0");Command("0 5 0 0");Command("0 0 0 1");Reset();
      Command("0 64 0 12");Reset();
+     for(int slot=1;slot<=9;slot++){Command("0 0 0 "+(20+slot));Reset();}
      if(heartbeat<0||mask!=0||pulse!=0||Marshal.SizeOf(typeof(Input))!=40)Environment.Exit(1);
      return;
    }

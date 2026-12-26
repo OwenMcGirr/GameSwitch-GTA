@@ -13,6 +13,8 @@ final class Model: ObservableObject {
     @Published private(set) var awaitingExit = false
     private var menuSession: Bool { requestedAt != nil || scan != nil || awaitingExit }
     @Published private(set) var menuRestricted = false
+    private var waitingForWeapons = false
+    private var exitWindow = 7.0
     private var requestedAt: Double?, exitAt: Double?
     private var consumed = false, requireNeutral = false
     private var idleOnly: Bool {
@@ -72,7 +74,7 @@ final class Model: ObservableObject {
         } else if let start = exitAt, t - start > 0.8 {
             // A delayed Scan reply is not camera loss. Keep input blocked
             // and neutral until the PC acknowledges, within its scan window.
-            if t - last >= 0.22 || t - start >= (pc == "Scan Walk" ? 8.2 : 7) {
+            if t - last >= 0.22 || t - start >= exitWindow {
                 print("Menu exit unconfirmed • safety idle")
                 fflush(stdout)
                 release()
@@ -113,11 +115,19 @@ final class Model: ObservableObject {
             return
         }
         if let menu = Scan(value, at: now()) {
-            guard scan == nil, !awaitingExit, focused, !suspended, camera != nil,
-                  controls.phase == .ready,
-                  requestedAt != nil || (tracking && now() - last < 0.22) else { return }
+            guard scan == nil, focused, !suspended, camera != nil, controls.phase == .ready else { return }
+            if value == "Scan Weapons" {
+                // Only W can authorize this transition. Keep the existing
+                // tracking lock and consume any switch still down.
+                guard awaitingExit, waitingForWeapons else { return }
+                waitingForWeapons = false
+                awaitingExit = false
+                exitAt = nil
+            } else {
+                guard !awaitingExit, requestedAt != nil || (tracking && now() - last < 0.22) else { return }
+                if requestedAt == nil { controls.lost() }
+            }
             if now() - last >= 0.12 { restrictMenu() }
-            if requestedAt == nil { controls.lost() }
             requestedAt = nil
             controls.notice = ""
             requireNeutral = true
@@ -126,6 +136,7 @@ final class Model: ObservableObject {
             server.update(0, sample: now())
         } else if scan != nil || awaitingExit {
             if scan != nil { controls.notice = "PC ended menu • Relax, then turn again" }
+            waitingForWeapons = false
             exitAt = nil
             scan = nil
             awaitingExit = false
@@ -141,6 +152,8 @@ final class Model: ObservableObject {
         fflush(stdout)
         scan = nil
         awaitingExit = true
+        waitingForWeapons = code == "W"
+        exitWindow = menu.receiverWindow
         exitAt = time
         server.update(0, event: code, sample: time)
     }
@@ -151,6 +164,7 @@ final class Model: ObservableObject {
         }
         requestedAt = nil
         menuRestricted = false
+        waitingForWeapons = false
         exitAt = nil
         scan = nil
         awaitingExit = false
@@ -284,6 +298,7 @@ final class Model: ObservableObject {
         if camera == nil { return "Press F1 to start camera" }
         if !focused { return "Paused • Return to GameSwitch" }
         if !tracking { return "Keep one face in view" }
+        if waitingForWeapons { return "Opening Weapons…" }
         if awaitingExit || idleOnly { return "Waiting for PC" }
         if requestedAt != nil { return "Opening actions…" }
         switch controls.phase {

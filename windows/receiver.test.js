@@ -120,9 +120,20 @@ test('native dry run checks invalid heartbeats, tap releases and recovery', {ski
     return result.stdout.trim().split(/\r?\n/)
   }
   const lines = run('--test')
-  for (const key of [17,30,33,256,257]) {
+  for (const key of [17,30,33,256,257,2,3,4,5,6,7,8,9,10]) {
     assert.deepEqual(lines.filter(line => line.startsWith('test '+key+' ')),
       ['test '+key+' True','test '+key+' False'])
   }
   assert.deepEqual(run('--test-release','42','257'),['test 42 False','test 257 False'])
+})
+
+test('weapon submenu accepts a digit and releases its number key on a crash', t => {
+  const {socket,child,recovered} = setup(t)
+  assert.equal(socket.send(2,'C'),'Scan Walk')
+  assert.equal(socket.send(0,'W'),'Scan Weapons')
+  assert.equal(socket.send(0,'6'),'Walk')
+  assert.match(child.lines.at(-1),/^1 0 0 26 /)
+  child.say('key 7 1')
+  child.emit('close',1)
+  assert.deepEqual(recovered,[['7']])
 })

@@ -117,9 +117,15 @@ for sign in [-1.0, 1.0] {
     }
 }
 print("Passed calibration, geometry, F1 hold, B/C, threshold, jitter, lockout, tracking and GS1 tests")
-for (reply, codes) in [("Scan Walk",["F","S","B","V","M","X"]), ("Scan Drive",["R","F","V","M","X"])] {
+for (reply, codes) in [("Scan Walk",["F","S","B","W","V","M","X"]), ("Scan Weapons",["6","8","7","3","9","4","5","2","1","X"]), ("Scan Drive",["R","F","V","M","X"])] {
     let menu = Scan(reply, at: 12345)!
+    let windows = ["Scan Drive":7.0, "Scan Walk":9.4, "Scan Weapons":13.0]
+    assert(abs(menu.receiverWindow - windows[reply]!) < 0.00001)
+    if reply == "Scan Weapons" {
+        assert(menu.actions.map { $0.title } == ["Pistol","Assault rifle","SMG","Shotgun","Sniper rifle","Heavy","Special","Melee","Unarmed","Cancel"])
+    }
     if reply == "Scan Walk" {
+        assert(menu.actions[3].title == "Weapons")
         assert(menu.actions[1].title == "Run")
         assert(menu.actions[2].title == "Fight")
         assert(Server.frame(bits: 0, event: menu.selection(menu.start+0.8)) == "GS1 0 B\n")
